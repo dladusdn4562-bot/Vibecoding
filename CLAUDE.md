@@ -23,7 +23,29 @@ When the user requests a task, **do not execute it immediately**. Always follow 
 
 ## Repository Structure
 
-- This directory (`Vibecoding/`) is an **independent git repository** inside the parent workspace `uiux-wireframe/`. `git` commands operate relative to this repository; the parent folder is a separate repository.
-- The parent `uiux-wireframe/AGENTS.md` defines the 7-Phase UI/UX design automation protocol for the virtual client (스밈/SEUMIM). When asked to work on design deliverables in the parent folder, follow that protocol.
-- The current commit (HEAD) contains the `바이브코딩/lecture1/` lecture template (React + Vite + MUI development guide `CLAUDE.md`, `docs/code-convention.md`, `docs/design-system.md`, `docs/new_project.md`, `_template_settings/`), but these files are deleted in the working tree. Restore them (`git restore`) or commit the deletion only after user confirmation.
-- There is currently no build, lint, or test configuration (`package.json`, etc.).
+- This directory (`Vibecoding/`) is an **independent git repository** (`main` branch).
+- The root is a React + Vite (JavaScript, ESM) app using npm, MUI + Emotion, and React Router. Entry: `src/main.jsx` (MUI `ThemeProvider` + `CssBaseline`), theme: `src/theme.js`.
+- Commands: `npm run dev`, `npm run build`, `npm run lint` (oxlint, config `.oxlintrc.json`), `npm run preview`. There is no test script.
+
+```
+Vibecoding/
+├── CLAUDE.md            Core instructions (this file)
+├── .claude/rules/       Detailed rules (loaded automatically)
+├── src/                 App source (structure: see code-structure.md)
+├── public/              Static files served as-is
+├── references/          Reference analyses per project (created when needed)
+└── translate/           Korean translations of .md files (not loaded as instructions)
+```
+
+## Rules
+
+Every `.md` file in `.claude/rules/` is loaded automatically by Claude Code, so it is not imported here with `@` (to avoid loading it twice). Follow these rules together with this file:
+
+| File | Scope |
+|---|---|
+| `.claude/rules/workflow.md` | Work and verification procedure, result reporting |
+| `.claude/rules/code-structure.md` | Tech stack, `src/` folder structure, code-writing rules |
+| `.claude/rules/design-system.md` | Building the design system from `references.md` |
+| `.claude/rules/reference-research.md` | Collecting and analyzing references, `references/` storage |
+| `.claude/rules/interaction.md` | Auto-installing interaction libraries and reporting them |
+| `.claude/rules/translation.md` | Korean translations in `translate/` |
