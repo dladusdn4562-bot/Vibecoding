@@ -14,13 +14,13 @@ import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import { formatBytes, formatDate, typeMeta } from '../data/files.js'
 
-function DetailPanel({ file, activities, open, onClose, onAction }) {
+function DetailPanel({ file, activities, open, onClose, onAction, onDownload }) {
   const theme = useTheme()
   const isWide = useMediaQuery(theme.breakpoints.up('lg'))
   const width = theme.layout.detailWidth
 
   const content = file ? (
-    <FileDetail file={file} onClose={onClose} onAction={onAction} showClose={!isWide} />
+    <FileDetail file={file} onClose={onClose} onAction={onAction} onDownload={onDownload} showClose={!isWide} />
   ) : (
     <ActivityList activities={activities} />
   )
@@ -54,7 +54,7 @@ function DetailPanel({ file, activities, open, onClose, onAction }) {
   )
 }
 
-function FileDetail({ file, onClose, onAction, showClose }) {
+function FileDetail({ file, onClose, onAction, onDownload, showClose }) {
   const { icon: Icon, label } = typeMeta[file.type]
   const rows = [
     ['종류', label],
@@ -96,7 +96,7 @@ function FileDetail({ file, onClose, onAction, showClose }) {
       <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', mt: 1 }}>
         <Chip size="small" label={label} sx={{ bgcolor: 'grey.100' }} />
         {file.shared ? (
-          <Chip size="small" label="공유됨" sx={{ bgcolor: 'teal.50', color: 'teal.900' }} />
+          <Chip size="small" label="공유됨" sx={{ bgcolor: 'accent.50', color: 'accent.900' }} />
         ) : (
           <Chip size="small" icon={<LockOutlinedIcon />} label="나만 보기" sx={{ bgcolor: 'grey.100' }} />
         )}
@@ -106,7 +106,7 @@ function FileDetail({ file, onClose, onAction, showClose }) {
         <Button variant="contained" startIcon={<LinkRoundedIcon />} onClick={() => onAction('공유 링크를 만들었어요 (데모)')}>
           공유
         </Button>
-        <Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={() => onAction('데모 화면에서는 다운로드할 수 없어요')}>
+        <Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={() => onDownload(file)}>
           받기
         </Button>
       </Box>
@@ -140,18 +140,19 @@ function ActivityList({ activities }) {
       </Typography>
       <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 2 }}>
         {activities.map((item) => (
-          <Box component="li" key={item.id} sx={{ display: 'flex', gap: 1.5 }}>
-            <Avatar sx={{ width: 32, height: 32, fontSize: '0.8125rem', bgcolor: item.who === '나' ? 'grey.800' : 'teal.100', color: item.who === '나' ? '#FFFFFF' : 'teal.900' }}>
+          <Box component="li" key={item.id} sx={{ display: 'flex', gap: 1.5, minWidth: 0 }}>
+            <Avatar sx={{ width: 32, height: 32, flexShrink: 0, fontSize: '0.8125rem', bgcolor: item.who === '나' ? 'grey.800' : 'accent.100', color: item.who === '나' ? '#FFFFFF' : 'accent.900' }}>
               {item.who.slice(0, 1)}
             </Avatar>
-            <Box sx={{ minWidth: 0 }}>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
               <Typography variant="body2">
                 <Box component="strong" sx={{ fontWeight: 600 }}>
                   {item.who}
                 </Box>
                 님이 {item.action}
               </Typography>
-              <Typography variant="body2" noWrap sx={{ color: 'text.secondary' }} title={item.target}>
+              {/* 띄어쓰기 없는 긴 파일명도 패널 너비 안에서 자동 줄바꿈한다 */}
+              <Typography variant="body2" sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}>
                 {item.target}
               </Typography>
               <Typography variant="caption" sx={{ color: 'grey.500' }}>
